@@ -1,1 +1,1597 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>DeepSeek Pro · Helipod Gateway</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --bg-sidebar: #141720;
+    --bg-elev: #1c202c;
+    --bg-elev-hover: #242938;
+    --bg-input: #171a24;
+    --border: #2a3040;
+    --border-focus: #4f6ef7;
+    --text: #e8ecf4;
+    --text-dim: #8c96ab;
+    --text-muted: #5d667a;
+    --accent: #4f6ef7;
+    --accent-hover: #3b5bdb;
+    --accent-soft: rgba(79, 110, 247, 0.14);
+    --green: #10b981;
+    --amber: #f59e0b;
+    --red: #ef4444;
+    --radius: 12px;
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", sans-serif;
+    --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+  }
 
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; overflow: hidden; }
+  body {
+    font-family: var(--font-sans);
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    font-size: 14.5px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ==== SIDEBAR ==== */
+  .sidebar {
+    width: 280px;
+    min-width: 280px;
+    background: var(--bg-sidebar);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    transition: width .22s ease, min-width .22s ease, border-right .22s ease;
+    overflow: hidden;
+    z-index: 40;
+  }
+  .sidebar.hidden {
+    width: 0;
+    min-width: 0;
+    border-right: none;
+  }
+  .sidebar-inner {
+    width: 280px;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+  }
+  .sidebar-head {
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    font-size: 0.95rem;
+    letter-spacing: -0.01em;
+  }
+  .brand-logo {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #4f6ef7, #06b6d4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.85rem;
+    color: #fff;
+    font-weight: 800;
+  }
+  .icon-btn {
+    background: none;
+    border: none;
+    color: var(--text-dim);
+    cursor: pointer;
+    width: 30px;
+    height: 30px;
+    border-radius: 7px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    transition: background .15s, color .15s;
+  }
+  .icon-btn:hover { background: var(--bg-elev); color: var(--text); }
+
+  .new-chat-wrap { padding: 12px 12px 8px; }
+  .new-chat-btn {
+    width: 100%;
+    padding: 10px 14px;
+    background: var(--accent-soft);
+    border: 1px solid rgba(79,110,247,0.35);
+    border-radius: 10px;
+    color: #93c5fd;
+    font-size: 0.86rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: all .15s;
+  }
+  .new-chat-btn:hover {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+
+  .search-wrap { padding: 4px 12px 8px; }
+  .search-input {
+    width: 100%;
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 10px;
+    color: var(--text);
+    font-size: 0.82rem;
+    outline: none;
+  }
+  .search-input:focus { border-color: var(--border-focus); }
+
+  .sidebar-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 4px 10px 12px;
+  }
+  .list-label {
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+    padding: 10px 8px 6px;
+  }
+  .chat-item {
+    padding: 9px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text-dim);
+    font-size: 0.84rem;
+    margin-bottom: 2px;
+    transition: background .12s, color .12s;
+  }
+  .chat-item:hover { background: var(--bg-elev); color: var(--text); }
+  .chat-item.active {
+    background: var(--bg-elev);
+    color: var(--text);
+    font-weight: 500;
+    border-left: 2px solid var(--accent);
+  }
+  .chat-item .title {
+    flex: 1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .chat-item .del {
+    opacity: 0;
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    padding: 2px 5px;
+    border-radius: 4px;
+    font-size: 0.72rem;
+  }
+  .chat-item:hover .del, .chat-item.active .del { opacity: 1; }
+  .chat-item .del:hover { color: var(--red); background: rgba(239,68,68,0.14); }
+
+  .sidebar-foot {
+    padding: 12px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .foot-btn {
+    width: 100%;
+    padding: 8px 10px;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    color: var(--text-dim);
+    font-size: 0.82rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    text-align: left;
+  }
+  .foot-btn:hover { background: var(--bg-elev); color: var(--text); }
+  .status-pill {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    font-size: 0.75rem;
+    color: var(--text-dim);
+  }
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--amber);
+    flex-shrink: 0;
+  }
+  .dot.ok { background: var(--green); box-shadow: 0 0 8px rgba(16,185,129,0.5); }
+
+  /* ==== MOBILE BACKDROP ==== */
+  .sidebar-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.55);
+    z-index: 35;
+  }
+  .sidebar-backdrop.show { display: block; }
+
+  /* ==== MAIN AREA ==== */
+  .main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    height: 100%;
+  }
+  .topbar {
+    height: 54px;
+    padding: 0 14px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(15, 17, 23, 0.9);
+    backdrop-filter: blur(8px);
+    flex-shrink: 0;
+  }
+  .topbar-title {
+    flex: 1;
+    min-width: 0;
+    font-size: 0.9rem;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .model-select {
+    background: var(--bg-elev);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 5px 10px;
+    font-size: 0.78rem;
+    font-weight: 500;
+    outline: none;
+    cursor: pointer;
+    max-width: 175px;
+  }
+  .model-select:focus { border-color: var(--accent); }
+  .chip-btn {
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    border-radius: 8px;
+    padding: 5px 10px;
+    font-size: 0.78rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+  }
+  .chip-btn:hover { background: var(--bg-elev-hover); color: var(--text); }
+
+  /* ==== CHAT AREA ==== */
+  .chat-area {
+    flex: 1;
+    overflow-y: auto;
+    scroll-behavior: smooth;
+  }
+  .chat-inner {
+    max-width: 840px;
+    margin: 0 auto;
+    padding: 24px 20px 28px;
+  }
+
+  /* ==== WELCOME ==== */
+  .welcome {
+    padding: 40px 10px 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+  .welcome-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    border: 1px solid rgba(79,110,247,0.3);
+    color: #93c5fd;
+    font-size: 0.75rem;
+    font-weight: 600;
+    margin-bottom: 18px;
+  }
+  .welcome h1 {
+    font-size: 1.7rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin-bottom: 8px;
+  }
+  .welcome p {
+    color: var(--text-dim);
+    max-width: 520px;
+    font-size: 0.92rem;
+    margin-bottom: 28px;
+  }
+  .caps-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 10px;
+    width: 100%;
+    max-width: 720px;
+    text-align: left;
+  }
+  .cap-card {
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    cursor: pointer;
+    transition: border-color .15s, transform .15s, background .15s;
+  }
+  .cap-card:hover {
+    border-color: var(--accent);
+    background: var(--bg-elev-hover);
+    transform: translateY(-2px);
+  }
+  .cap-card .ico { font-size: 1.15rem; margin-bottom: 6px; }
+  .cap-card .ttl { font-weight: 600; font-size: 0.86rem; margin-bottom: 3px; }
+  .cap-card .dsc { font-size: 0.75rem; color: var(--text-dim); line-height: 1.4; }
+
+  /* ==== MESSAGES ==== */
+  .msg-row {
+    display: flex;
+    width: 100%;
+    margin-bottom: 22px;
+    animation: fadeUp .2s ease;
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .msg-row.user { justify-content: flex-end; }
+  .msg-row.assistant { justify-content: flex-start; gap: 12px; }
+
+  .assistant-avatar {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #4f6ef7, #06b6d4);
+    color: #fff;
+    font-weight: 800;
+    font-size: 0.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .msg-col {
+    flex: 1;
+    min-width: 0;
+    max-width: 100%;
+  }
+  .msg-row.user .msg-bubble {
+    max-width: 78%;
+    background: #232a3b;
+    border: 1px solid #303a52;
+    border-radius: 16px 16px 4px 16px;
+    padding: 11px 16px;
+    color: var(--text);
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .msg-row.assistant .msg-bubble {
+    line-height: 1.68;
+    color: var(--text);
+    word-break: break-word;
+  }
+
+  /* DeepSeek Reasoning (R1 / Reasoner) Box */
+  .reasoning-box {
+    margin-bottom: 12px;
+    border: 1px solid var(--border);
+    border-left: 3px solid #06b6d4;
+    border-radius: 8px;
+    background: rgba(6, 182, 212, 0.05);
+    overflow: hidden;
+  }
+  .reasoning-box summary {
+    cursor: pointer;
+    padding: 8px 12px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #67e8f9;
+    user-select: none;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .reasoning-body {
+    padding: 4px 14px 12px;
+    font-size: 0.82rem;
+    color: var(--text-dim);
+    white-space: pre-wrap;
+    line-height: 1.55;
+    font-family: var(--font-sans);
+    border-top: 1px solid rgba(255,255,255,0.05);
+  }
+
+  /* Markdown Styling */
+  .md-body p { margin-bottom: 11px; }
+  .md-body p:last-child { margin-bottom: 0; }
+  .md-body h1, .md-body h2, .md-body h3 { margin: 16px 0 8px; font-weight: 700; line-height: 1.3; }
+  .md-body h1 { font-size: 1.25rem; }
+  .md-body h2 { font-size: 1.08rem; }
+  .md-body h3 { font-size: 0.96rem; }
+  .md-body ul, .md-body ol { margin: 6px 0 12px 22px; }
+  .md-body li { margin: 4px 0; }
+  .md-body blockquote {
+    border-left: 3px solid var(--accent);
+    padding: 4px 12px;
+    color: var(--text-dim);
+    background: rgba(255,255,255,0.02);
+    margin: 10px 0;
+  }
+  .md-body code {
+    font-family: var(--font-mono);
+    font-size: 0.85em;
+    background: rgba(255,255,255,0.09);
+    padding: 2px 5px;
+    border-radius: 5px;
+    color: #c7d2fe;
+  }
+  .code-wrap {
+    margin: 12px 0;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    background: #0a0c10;
+  }
+  .code-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 12px;
+    background: #161922;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.72rem;
+    color: var(--text-dim);
+    font-family: var(--font-mono);
+  }
+  .code-copy {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    padding: 2px 8px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 0.7rem;
+    font-family: var(--font-sans);
+  }
+  .code-copy:hover { color: var(--text); border-color: var(--text-dim); }
+  .code-wrap pre {
+    padding: 12px 14px;
+    overflow-x: auto;
+    font-family: var(--font-mono);
+    font-size: 0.83rem;
+    line-height: 1.55;
+    color: #e2e8f0;
+  }
+  .code-wrap pre code { background: none; padding: 0; color: inherit; font-size: inherit; }
+  .md-body table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 12px 0;
+    font-size: 0.85rem;
+  }
+  .md-body th, .md-body td {
+    border: 1px solid var(--border);
+    padding: 7px 10px;
+    text-align: left;
+  }
+  .md-body th { background: var(--bg-elev); font-weight: 600; }
+
+  .msg-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+    font-size: 0.73rem;
+    color: var(--text-muted);
+  }
+  .msg-meta button {
+    background: none;
+    border: none;
+    color: var(--text-dim);
+    cursor: pointer;
+    padding: 3px 7px;
+    border-radius: 6px;
+    font-size: 0.74rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .msg-meta button:hover { background: var(--bg-elev); color: var(--text); }
+
+  .msg-atts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  .att-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 9px;
+    border-radius: 7px;
+    background: rgba(0,0,0,0.25);
+    border: 1px solid var(--border);
+    font-size: 0.76rem;
+    color: var(--text-dim);
+  }
+  .att-badge img { width: 22px; height: 22px; border-radius: 4px; object-fit: cover; }
+
+  .typing { display: inline-flex; gap: 5px; padding: 8px 0; }
+  .typing span {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--accent);
+    animation: pulse 1.2s infinite ease-in-out;
+  }
+  .typing span:nth-child(2) { animation-delay: .18s; }
+  .typing span:nth-child(3) { animation-delay: .36s; }
+  @keyframes pulse {
+    0%, 80%, 100% { opacity: .25; transform: scale(.8); }
+    40% { opacity: 1; transform: scale(1); }
+  }
+
+  /* ==== COMPOSER ==== */
+  .composer-area {
+    padding: 8px 16px 16px;
+    background: var(--bg);
+    border-top: 1px solid rgba(255,255,255,0.03);
+    flex-shrink: 0;
+  }
+  .composer-inner { max-width: 840px; margin: 0 auto; }
+
+  .mode-bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 8px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+  }
+  .mode-pill {
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    border-radius: 999px;
+    padding: 4px 11px;
+    font-size: 0.73rem;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all .15s;
+  }
+  .mode-pill:hover { color: var(--text); border-color: var(--text-muted); }
+  .mode-pill.active {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: #93c5fd;
+  }
+
+  .att-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  .att-item {
+    display: flex; align-items: center; gap: 7px;
+    background: var(--bg-elev); border: 1px solid var(--border);
+    padding: 5px 9px; border-radius: 8px; font-size: 0.76rem;
+    max-width: 220px;
+  }
+  .att-item img { width: 26px; height: 26px; border-radius: 4px; object-fit: cover; }
+  .att-item .name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 130px; }
+  .att-item button {
+    background: none; border: none; color: var(--text-muted);
+    cursor: pointer; font-size: 0.85rem; padding: 0 3px;
+  }
+  .att-item button:hover { color: var(--red); }
+
+  .composer {
+    display: flex;
+    align-items: flex-end;
+    gap: 6px;
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 8px 8px 8px 14px;
+    transition: border-color .15s;
+  }
+  .composer:focus-within { border-color: var(--border-focus); }
+  .composer textarea {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 0.94rem;
+    line-height: 1.48;
+    resize: none;
+    min-height: 24px;
+    max-height: 180px;
+    padding: 4px 0;
+  }
+  .composer textarea::placeholder { color: var(--text-muted); }
+  .c-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    border: none;
+    background: transparent;
+    color: var(--text-dim);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    flex-shrink: 0;
+    transition: all .15s;
+  }
+  .c-btn:hover { background: var(--bg-elev); color: var(--text); }
+  .c-btn.send { background: var(--accent); color: #fff; }
+  .c-btn.send:hover { background: var(--accent-hover); }
+  .c-btn.stop { background: var(--red); color: #fff; }
+
+  .composer-hint {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 6px;
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    padding: 0 4px;
+  }
+
+  /* ==== MODAL ==== */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.65);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    padding: 16px;
+  }
+  .modal-overlay.show { display: flex; }
+  .modal {
+    width: 100%;
+    max-width: 500px;
+    max-height: 92vh;
+    overflow-y: auto;
+    background: var(--bg-sidebar);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 22px;
+  }
+  .modal h2 { font-size: 1.05rem; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+  .field { margin-bottom: 14px; }
+  .field label {
+    display: block;
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: var(--text-dim);
+    margin-bottom: 5px;
+  }
+  .field input, .field textarea, .field select {
+    width: 100%;
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 9px 12px;
+    color: var(--text);
+    font-size: 0.86rem;
+    font-family: inherit;
+    outline: none;
+  }
+  .field textarea { resize: vertical; min-height: 68px; line-height: 1.45; }
+  .field input:focus, .field textarea:focus { border-color: var(--accent); }
+  .field .hint { font-size: 0.71rem; color: var(--text-muted); margin-top: 4px; line-height: 1.4; }
+  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .test-out {
+    min-height: 20px;
+    font-size: 0.8rem;
+    margin: 8px 0 12px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    display: none;
+  }
+  .test-out.show { display: block; background: var(--bg-input); border: 1px solid var(--border); }
+  .modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 6px;
+  }
+  .btn {
+    padding: 9px 15px;
+    border-radius: 9px;
+    font-size: 0.84rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+  }
+  .btn-ghost { background: transparent; border: 1px solid var(--border); color: var(--text-dim); }
+  .btn-ghost:hover { color: var(--text); background: var(--bg-elev); }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { background: var(--accent-hover); }
+
+  ::-webkit-scrollbar { width: 7px; height: 7px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #2f3648; border-radius: 4px; }
+
+  @media (max-width: 768px) {
+    .sidebar {
+      position: fixed;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 280px;
+      min-width: 280px;
+      transform: translateX(0);
+      transition: transform .22s ease;
+    }
+    .sidebar.hidden {
+      width: 280px;
+      min-width: 280px;
+      transform: translateX(-100%);
+    }
+    .msg-row.user .msg-bubble { max-width: 88%; }
+    .model-select { max-width: 130px; }
+    .chip-btn .lbl { display: none; }
+    .chat-inner { padding: 16px 14px 20px; }
+    .composer-area { padding: 6px 10px 12px; }
+    .row-2 { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="sidebar-backdrop" id="backdrop" onclick="toggleSidebar(false)"></div>
+
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-inner">
+    <div class="sidebar-head">
+      <div class="brand">
+        <div class="brand-logo">DS</div>
+        <span>DeepSeek Pro</span>
+      </div>
+      <button class="icon-btn" type="button" onclick="toggleSidebar(false)" title="Tutup sidebar">✕</button>
+    </div>
+
+    <div class="new-chat-wrap">
+      <button class="new-chat-btn" type="button" onclick="newChat()">
+        <span>＋</span><span>Percakapan Baru</span>
+      </button>
+    </div>
+
+    <div class="search-wrap">
+      <input class="search-input" id="searchChats" type="text" placeholder="Cari riwayat..." oninput="renderSidebar()" />
+    </div>
+
+    <div class="sidebar-list">
+      <div class="list-label">Riwayat Obrolan</div>
+      <div id="chatList"></div>
+    </div>
+
+    <div class="sidebar-foot">
+      <button class="foot-btn" type="button" onclick="exportCurrentChat()">📤 Ekspor Markdown</button>
+      <button class="foot-btn" type="button" onclick="openSettings()">⚙️ Pengaturan Helipod</button>
+      <div class="status-pill" id="apiStatus">
+        <span class="dot"></span>
+        <span>API Key belum diset</span>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<div class="main">
+  <header class="topbar">
+    <button class="icon-btn" type="button" onclick="toggleSidebar()" title="Menu">☰</button>
+    <div class="topbar-title" id="chatTitle">Percakapan Baru</div>
+    <select class="model-select" id="quickModel" onchange="switchModel(this.value)" title="Pilih Model DeepSeek">
+      <option value="deepseek-chat">deepseek-chat</option>
+      <option value="deepseek-reasoner">deepseek-reasoner (R1)</option>
+      <option value="deepseek-v4.1-flash">deepseek-v4.1-flash</option>
+      <option value="deepseek-v4-pro">deepseek-v4-pro</option>
+    </select>
+    <button class="chip-btn" type="button" onclick="openSettings()" title="Pengaturan API">
+      <span>⚙️</span><span class="lbl">API</span>
+    </button>
+  </header>
+
+  <main class="chat-area" id="chatArea">
+    <div class="chat-inner" id="chatInner"></div>
+  </main>
+
+  <footer class="composer-area" id="composerArea">
+    <div class="composer-inner">
+      <div class="mode-bar" id="modeBar">
+        <button class="mode-pill active" type="button" data-mode="general">Umum</button>
+        <button class="mode-pill" type="button" data-mode="code">Koding & Debug</button>
+        <button class="mode-pill" type="button" data-mode="reasoning">Penalaran Mendalam</button>
+        <button class="mode-pill" type="button" data-mode="trading">Trading & MQL5/Pine</button>
+      </div>
+      <div class="att-bar" id="attBar"></div>
+      <div class="composer" id="composer">
+        <textarea id="input" rows="1" placeholder="Tulis pesan, tempel kode, atau analisis..."></textarea>
+        <button class="c-btn" type="button" onclick="document.getElementById('fileInput').click()" title="Lampirkan file kode/teks/gambar">📎</button>
+        <button class="c-btn stop" type="button" id="stopBtn" onclick="stopGen()" style="display:none" title="Hentikan">■</button>
+        <button class="c-btn send" type="button" id="sendBtn" onclick="sendMessage()" title="Kirim">↑</button>
+      </div>
+      <div class="composer-hint">
+        <span>Enter kirim · Shift+Enter baris baru</span>
+        <span id="activeBaseLabel">ai.helipod.io/v1</span>
+      </div>
+    </div>
+  </footer>
+  <input type="file" id="fileInput" multiple hidden />
+</div>
+
+<!-- SETTINGS MODAL -->
+<div class="modal-overlay" id="settingsModal">
+  <div class="modal">
+    <h2>⚙️ Pengaturan Helipod Gateway</h2>
+
+    <div class="field">
+      <label>API Key Helipod</label>
+      <input id="cfgKey" type="password" placeholder="hel_ai_..." autocomplete="off" />
+      <div class="hint">Disimpan lokal di browser Anda (localStorage). Jangan pernah menempelkan API key langsung di dalam file HTML saat di-upload ke GitHub.</div>
+    </div>
+
+    <div class="field">
+      <label>Base URL</label>
+      <input id="cfgBase" type="url" value="https://ai.helipod.io/v1" />
+      <div class="hint">Default: <code>https://ai.helipod.io/v1</code>. Jika memakai Cloudflare Worker / VPS proxy untuk mengatasi CORS, masukkan URL proxy Anda di sini.</div>
+    </div>
+
+    <div class="field">
+      <label>Model ID Aktif</label>
+      <input id="cfgModel" list="modelList" value="deepseek-chat" />
+      <datalist id="modelList">
+        <option value="deepseek-chat"></option>
+        <option value="deepseek-reasoner"></option>
+        <option value="deepseek-v4.1-flash"></option>
+        <option value="deepseek-v4-pro"></option>
+      </datalist>
+    </div>
+
+    <div class="row-2">
+      <div class="field">
+        <label>Temperature (0.0 – 1.5)</label>
+        <input id="cfgTemp" type="number" step="0.1" min="0" max="1.5" value="0.3" />
+      </div>
+      <div class="field">
+        <label>Max Tokens</label>
+        <input id="cfgMaxTok" type="number" step="256" min="256" max="16384" value="4096" />
+      </div>
+    </div>
+
+    <div class="field">
+      <label>System Prompt Default</label>
+      <textarea id="cfgSystem">Anda adalah asisten AI profesional yang ringkas, akurat, dan terstruktur. Gunakan Bahasa Indonesia yang jelas. Saat menulis kode, berikan solusi yang bersih, siap pakai, dan jelaskan poin penting saja.</textarea>
+    </div>
+
+    <div class="test-out" id="testOut"></div>
+
+    <div class="modal-actions">
+      <button class="btn btn-ghost" type="button" onclick="testConnection()">Tes Koneksi</button>
+      <button class="btn btn-ghost" type="button" onclick="closeSettings()">Batal</button>
+      <button class="btn btn-primary" type="button" onclick="saveSettings()">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const DEFAULT_BASE = 'https://ai.helipod.io/v1';
+const DEFAULT_MODEL = 'deepseek-chat';
+const DEFAULT_SYSTEM = 'Anda adalah asisten AI profesional yang ringkas, akurat, dan terstruktur. Gunakan Bahasa Indonesia yang jelas. Saat menulis kode, berikan solusi yang bersih, siap pakai, dan jelaskan poin penting saja.';
+
+const MODES = {
+  general: { label: 'Umum', prompt: '' },
+  code: { label: 'Koding & Debug', prompt: '\n\n[Mode Koding]: Fokus pada akurasi teknis, deteksi bug, edge case, dan contoh kode lengkap yang siap dijalankan.' },
+  reasoning: { label: 'Penalaran Mendalam', prompt: '\n\n[Mode Penalaran]: Pikirkan masalah secara bertahap dan logis. Verifikasi asumsi sebelum menyimpulkan jawaban akhir.' },
+  trading: { label: 'Trading & MQL5/Pine', prompt: '\n\n[Mode Trading]: Berikan analisis risiko/expectancy yang objektif, disiplin struktur pasar, serta kode Pine Script v6 / MQL5 yang bersih dan anti-repaint.' }
+};
+
+const state = {
+  chats: JSON.parse(localStorage.getItem('ds_pro_chats') || '[]'),
+  currentId: null,
+  mode: 'general',
+  isGenerating: false,
+  abortCtrl: null,
+  attachments: []
+};
+
+const cfg = {
+  key: localStorage.getItem('helipod_key') || '',
+  base: normalizeBase(localStorage.getItem('helipod_base') || DEFAULT_BASE),
+  model: localStorage.getItem('helipod_model') || DEFAULT_MODEL,
+  temp: parseFloat(localStorage.getItem('helipod_temp') || '0.3'),
+  maxTok: parseInt(localStorage.getItem('helipod_max_tok') || '4096', 10),
+  system: localStorage.getItem('helipod_system') || DEFAULT_SYSTEM
+};
+
+const $ = id => document.getElementById(id);
+
+function normalizeBase(raw) {
+  const s = (raw || DEFAULT_BASE).trim().replace(/\/+$/, '');
+  if (!s) return DEFAULT_BASE;
+  return s.endsWith('/v1') ? s : s + '/v1';
+}
+
+function init() {
+  if (window.innerWidth <= 768) {
+    $('sidebar').classList.add('hidden');
+  }
+  syncModelUI();
+  updateStatusUI();
+  renderSidebar();
+
+  const input = $('input');
+  input.addEventListener('input', () => {
+    input.style.height = 'auto';
+    input.style.height = Math.min(input.scrollHeight, 180) + 'px';
+  });
+  input.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+      e.preventDefault();
+      sendMessage();
+    }
+  });
+
+  $('fileInput').addEventListener('change', e => {
+    handleFiles(e.target.files);
+    e.target.value = '';
+  });
+
+  $('modeBar').querySelectorAll('.mode-pill').forEach(btn => {
+    btn.onclick = () => {
+      $('modeBar').querySelectorAll('.mode-pill').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.mode = btn.dataset.mode;
+    };
+  });
+
+  $('settingsModal').addEventListener('click', e => {
+    if (e.target.id === 'settingsModal') closeSettings();
+  });
+
+  if (state.chats.length > 0) loadChat(state.chats[0].id);
+  else showWelcome();
+}
+
+function syncModelUI() {
+  const sel = $('quickModel');
+  const exists = Array.from(sel.options).some(o => o.value === cfg.model);
+  if (!exists) {
+    const opt = document.createElement('option');
+    opt.value = cfg.model;
+    opt.textContent = cfg.model;
+    sel.appendChild(opt);
+  }
+  sel.value = cfg.model;
+  $('activeBaseLabel').textContent = cfg.base.replace(/^https?:\/\//, '');
+}
+
+function switchModel(val) {
+  cfg.model = val;
+  localStorage.setItem('helipod_model', cfg.model);
+}
+
+function updateStatusUI() {
+  const el = $('apiStatus');
+  if (cfg.key) {
+    const ok = cfg.key.startsWith('hel_ai_');
+    el.innerHTML = `<span class="dot ${ok ? 'ok' : ''}"></span><span>${ok ? 'Helipod siap' : 'Key diset (cek prefix)'}</span>`;
+  } else {
+    el.innerHTML = '<span class="dot"></span><span>API Key belum diset</span>';
+  }
+}
+
+function toggleSidebar(force) {
+  const sb = $('sidebar');
+  const bd = $('backdrop');
+  const isHidden = sb.classList.contains('hidden');
+  const shouldOpen = typeof force === 'boolean' ? force : isHidden;
+
+  if (shouldOpen) {
+    sb.classList.remove('hidden');
+    if (window.innerWidth <= 768) bd.classList.add('show');
+  } else {
+    sb.classList.add('hidden');
+    bd.classList.remove('show');
+  }
+}
+
+function saveChats() {
+  localStorage.setItem('ds_pro_chats', JSON.stringify(state.chats));
+}
+
+function getCurrentChat() {
+  return state.chats.find(c => c.id === state.currentId);
+}
+
+function newChat() {
+  state.currentId = null;
+  $('chatTitle').textContent = 'Percakapan Baru';
+  showWelcome();
+  renderSidebar();
+  if (window.innerWidth <= 768) toggleSidebar(false);
+  $('input').focus();
+}
+
+function createChat(firstText) {
+  const chat = {
+    id: String(Date.now()),
+    title: (firstText || 'Percakapan Baru').slice(0, 42),
+    messages: [],
+    updatedAt: Date.now()
+  };
+  state.chats.unshift(chat);
+  state.currentId = chat.id;
+  saveChats();
+  return chat;
+}
+
+function deleteChat(id) {
+  if (!confirm('Hapus percakapan ini?')) return;
+  state.chats = state.chats.filter(c => c.id !== id);
+  saveChats();
+  if (state.currentId === id) {
+    if (state.chats.length) loadChat(state.chats[0].id);
+    else newChat();
+  }
+  renderSidebar();
+}
+
+function loadChat(id) {
+  const chat = state.chats.find(c => c.id === id);
+  if (!chat) return newChat();
+  state.currentId = id;
+  $('chatTitle').textContent = chat.title;
+  const inner = $('chatInner');
+  inner.innerHTML = '';
+  chat.messages.forEach(m => appendMessage(m.role, m.content, m.attachments || [], m.reasoning || '', m.usage || null, false));
+  renderSidebar();
+  scrollBottom();
+  if (window.innerWidth <= 768) toggleSidebar(false);
+}
+
+function renderSidebar() {
+  const list = $('chatList');
+  const q = ($('searchChats').value || '').trim().toLowerCase();
+  const filtered = state.chats.filter(c => !q || c.title.toLowerCase().includes(q));
+  list.innerHTML = '';
+  if (!filtered.length) {
+    list.innerHTML = '<div style="padding:10px;font-size:0.78rem;color:var(--text-muted)">Tidak ada riwayat</div>';
+    return;
+  }
+  filtered.forEach(c => {
+    const row = document.createElement('div');
+    row.className = 'chat-item' + (c.id === state.currentId ? ' active' : '');
+    row.innerHTML = `<span class="title">${esc(c.title)}</span><button class="del" type="button" title="Hapus">✕</button>`;
+    row.onclick = e => {
+      if (e.target.classList.contains('del')) return;
+      loadChat(c.id);
+    };
+    row.querySelector('.del').onclick = e => {
+      e.stopPropagation();
+      deleteChat(c.id);
+    };
+    list.appendChild(row);
+  });
+}
+
+function showWelcome() {
+  $('chatInner').innerHTML = `
+    <div class="welcome">
+      <div class="welcome-badge">⚡ Terhubung ke Helipod AI Gateway</div>
+      <h1>DeepSeek Pro Workspace</h1>
+      <p>Mendukung streaming, panel penalaran (<code>reasoning_content</code>), analisis file kode, serta mode khusus sesuai kebutuhan Anda.</p>
+      <div class="caps-grid">
+        <div class="cap-card" data-mode="code" data-p="Review kode berikut, temukan potensi bug, dan berikan versi refactor yang lebih bersih:\n\n\`\`\`\n// tempel kode di sini\n\`\`\`">
+          <div class="ico">💻</div>
+          <div class="ttl">Arsitektur & Debug</div>
+          <div class="dsc">Analisis bug, optimasi performa, dan refactor kode bersih.</div>
+        </div>
+        <div class="cap-card" data-mode="reasoning" data-p="Pecahkan masalah berikut langkah demi langkah dan verifikasi setiap asumsi:">
+          <div class="ico">🧠</div>
+          <div class="ttl">Penalaran Mendalam</div>
+          <div class="dsc">Cocok untuk DeepSeek Reasoner (R1) dengan panel proses berpikir.</div>
+        </div>
+        <div class="cap-card" data-mode="trading" data-p="Buatkan template indikator Pine Script v6 anti-repaint untuk mendeteksi swing high/low dan struktur BOS/CHoCH berbasis body close.">
+          <div class="ico">📈</div>
+          <div class="ttl">Trading & Script</div>
+          <div class="dsc">Bantu logika Pine Script v6, MQL5 EA, dan kalkulasi risiko.</div>
+        </div>
+        <div class="cap-card" data-mode="general" data-p="Ringkas poin-poin utama dan buatkan langkah tindakan yang praktis dari teks berikut:">
+          <div class="ico">📄</div>
+          <div class="ttl">Ringkas & Analisis</div>
+          <div class="dsc">Lampirkan file .txt, .json, .csv, atau kode untuk langsung dianalisis.</div>
+        </div>
+      </div>
+    </div>
+  `;
+  $('chatInner').querySelectorAll('.cap-card').forEach(card => {
+    card.onclick = () => {
+      const m = card.dataset.mode;
+      if (m) {
+        $('modeBar').querySelectorAll('.mode-pill').forEach(b => b.classList.toggle('active', b.dataset.mode === m));
+        state.mode = m;
+      }
+      const inp = $('input');
+      inp.value = card.dataset.p;
+      inp.style.height = 'auto';
+      inp.style.height = Math.min(inp.scrollHeight, 180) + 'px';
+      inp.focus();
+    };
+  });
+}
+
+function handleFiles(files) {
+  for (const f of Array.from(files)) {
+    if (f.size > 8 * 1024 * 1024) {
+      alert(`File "${f.name}" melebihi batas 8MB.`);
+      continue;
+    }
+    const isImg = f.type.startsWith('image/');
+    const reader = new FileReader();
+    reader.onload = () => {
+      state.attachments.push({
+        id: Date.now() + Math.random(),
+        name: f.name,
+        type: isImg ? 'image' : 'text',
+        data: reader.result
+      });
+      renderAttachments();
+    };
+    if (isImg) reader.readAsDataURL(f);
+    else reader.readAsText(f);
+  }
+}
+
+function renderAttachments() {
+  const bar = $('attBar');
+  bar.innerHTML = '';
+  state.attachments.forEach(a => {
+    const el = document.createElement('div');
+    el.className = 'att-item';
+    el.innerHTML = a.type === 'image'
+      ? `<img src="${a.data}" alt=""><span class="name">${esc(a.name)}</span><button type="button">✕</button>`
+      : `<span>📄</span><span class="name">${esc(a.name)}</span><button type="button">✕</button>`;
+    el.querySelector('button').onclick = () => {
+      state.attachments = state.attachments.filter(x => x.id !== a.id);
+      renderAttachments();
+    };
+    bar.appendChild(el);
+  });
+}
+
+async function sendMessage() {
+  if (state.isGenerating) return;
+  const inp = $('input');
+  const text = inp.value.trim();
+  const atts = [...state.attachments];
+  if (!text && !atts.length) return;
+  if (!cfg.key) return openSettings();
+
+  let chat = getCurrentChat();
+  if (!chat) {
+    chat = createChat(text || atts[0]?.name);
+    $('chatInner').innerHTML = '';
+    $('chatTitle').textContent = chat.title;
+  }
+
+  const userMsg = {
+    role: 'user',
+    content: text,
+    attachments: atts.map(a => ({ name: a.name, type: a.type, data: a.type === 'image' ? a.data : String(a.data).slice(0, 24000) }))
+  };
+  chat.messages.push(userMsg);
+  chat.updatedAt = Date.now();
+  saveChats();
+  renderSidebar();
+  appendMessage('user', userMsg.content, userMsg.attachments, '', null, false);
+
+  inp.value = '';
+  inp.style.height = 'auto';
+  state.attachments = [];
+  renderAttachments();
+  scrollBottom();
+
+  const apiMessages = buildMessages(chat);
+  const row = appendMessage('assistant', '', [], '', null, true);
+  const bubble = row.querySelector('.msg-bubble');
+  const meta = row.querySelector('.msg-meta');
+
+  state.isGenerating = true;
+  $('sendBtn').style.display = 'none';
+  $('stopBtn').style.display = 'flex';
+  state.abortCtrl = new AbortController();
+
+  const startTime = performance.now();
+  let full = '';
+  let reasoning = '';
+  let usage = null;
+
+  try {
+    const res = await fetch(`${normalizeBase(cfg.base)}/chat/completions`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer ' + cfg.key
+      },
+      body: JSON.stringify({
+        model: cfg.model,
+        messages: apiMessages,
+        temperature: cfg.temp,
+        max_tokens: cfg.maxTok,
+        stream: true,
+        stream_options: { include_usage: true }
+      }),
+      signal: state.abortCtrl.signal
+    });
+
+    if (!res.ok) {
+      const t = await res.text();
+      let msg = t;
+      try { const j = JSON.parse(t); msg = j.error?.message || j.message || t; } catch {}
+      throw new Error(`HTTP ${res.status}: ${msg}`);
+    }
+
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let buf = '';
+    let first = true;
+
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buf += decoder.decode(value, { stream: true });
+      const lines = buf.split('\n');
+      buf = lines.pop();
+      for (const line of lines) {
+        const s = line.trim();
+        if (!s || !s.startsWith('data:')) continue;
+        const payload = s.slice(5).trim();
+        if (payload === '[DONE]') continue;
+        try {
+          const j = JSON.parse(payload);
+          if (j.usage) usage = j.usage;
+          const d = j.choices?.[0]?.delta || {};
+          const rc = d.reasoning_content || '';
+          const cc = d.content || '';
+          if (rc || cc) {
+            if (first) { bubble.innerHTML = ''; first = false; }
+            reasoning += rc;
+            full += cc;
+            renderAssistantBubble(bubble, full, reasoning, true);
+            scrollBottom();
+          }
+        } catch {}
+      }
+    }
+
+    const elapsed = ((performance.now() - startTime) / 1000).toFixed(1);
+    const metaInfo = { elapsed, usage };
+    chat.messages.push({ role: 'assistant', content: full, reasoning, usage: metaInfo });
+    saveChats();
+    renderAssistantBubble(bubble, full, reasoning, false);
+    fillMeta(meta, full, metaInfo);
+  } catch (err) {
+    if (err.name === 'AbortError') {
+      bubble.innerHTML = `<em style="color:var(--text-dim)">⏹ Generasi dihentikan.</em>`;
+    } else {
+      const cors = err instanceof TypeError;
+      bubble.innerHTML = `<div style="color:var(--red);font-weight:600">✕ ${esc(err.message)}</div>
+        <div style="font-size:0.78rem;color:var(--text-dim);margin-top:6px;line-height:1.5">
+          ${cors ? '• Terdeteksi kendala jaringan atau blokir CORS dari browser ke <code>' + esc(cfg.base) + '</code>.<br>• Solusi: gunakan proxy ringan (Cloudflare Worker / VPS) lalu masukkan URL proxy ke Pengaturan.<br>' : ''}
+          • Pastikan API Key Helipod (<code>hel_ai_...</code>) aktif dan saldo mencukupi.
+        </div>`;
+    }
+  } finally {
+    state.isGenerating = false;
+    state.abortCtrl = null;
+    $('sendBtn').style.display = 'flex';
+    $('stopBtn').style.display = 'none';
+  }
+}
+
+function buildMessages(chat) {
+  const modeAddon = MODES[state.mode]?.prompt || '';
+  const out = [{ role: 'system', content: cfg.system + modeAddon }];
+  for (const m of chat.messages) {
+    if (m.role === 'user') {
+      let text = m.content || '';
+      const imgs = [];
+      (m.attachments || []).forEach(a => {
+        if (a.type === 'image') imgs.push(a.data);
+        else text += `\n\n--- File: ${a.name} ---\n\`\`\`\n${a.data}\n\`\`\``;
+      });
+      if (imgs.length) {
+        const parts = [{ type: 'text', text: text || 'Analisis gambar berikut.' }];
+        imgs.forEach(u => parts.push({ type: 'image_url', image_url: { url: u } }));
+        out.push({ role: 'user', content: parts });
+      } else {
+        out.push({ role: 'user', content: text });
+      }
+    } else {
+      out.push({ role: 'assistant', content: m.content });
+    }
+  }
+  return out;
+}
+
+function stopGen() {
+  if (state.abortCtrl) state.abortCtrl.abort();
+}
+
+function appendMessage(role, content, atts = [], reasoning = '', metaInfo = null, isStreaming = false) {
+  const row = document.createElement('div');
+  row.className = `msg-row ${role}`;
+
+  if (role === 'user') {
+    const bubble = document.createElement('div');
+    bubble.className = 'msg-bubble';
+    if (atts.length) {
+      const ab = document.createElement('div');
+      ab.className = 'msg-atts';
+      atts.forEach(a => {
+        const chip = document.createElement('span');
+        chip.className = 'att-badge';
+        chip.innerHTML = a.type === 'image' ? `<img src="${a.data}" alt="">${esc(a.name)}` : `📄 ${esc(a.name)}`;
+        ab.appendChild(chip);
+      });
+      bubble.appendChild(ab);
+    }
+    const txt = document.createElement('div');
+    txt.textContent = content;
+    bubble.appendChild(txt);
+    row.appendChild(bubble);
+  } else {
+    row.innerHTML = `<div class="assistant-avatar">DS</div><div class="msg-col"><div class="msg-bubble"></div><div class="msg-meta"></div></div>`;
+    const bubble = row.querySelector('.msg-bubble');
+    const meta = row.querySelector('.msg-meta');
+    if (isStreaming) {
+      bubble.innerHTML = '<div class="typing"><span></span><span></span><span></span></div>';
+    } else {
+      renderAssistantBubble(bubble, content, reasoning, false);
+      fillMeta(meta, content, metaInfo);
+    }
+  }
+  $('chatInner').appendChild(row);
+  return row;
+}
+
+function renderAssistantBubble(bubble, content, reasoning, openReasoning) {
+  let html = '';
+  if (reasoning) {
+    html += `<details class="reasoning-box" ${openReasoning ? 'open' : ''}>
+      <summary>💭 Proses Penalaran</summary>
+      <div class="reasoning-body">${esc(reasoning)}</div>
+    </details>`;
+  }
+  html += `<div class="md-body">${renderMd(content)}</div>`;
+  bubble.innerHTML = html;
+  bubble.querySelectorAll('.code-copy').forEach(btn => {
+    btn.onclick = async () => {
+      const code = btn.closest('.code-wrap').querySelector('code').textContent;
+      await navigator.clipboard.writeText(code);
+      btn.textContent = '✓ Tersalin';
+      setTimeout(() => btn.textContent = 'Copy', 1400);
+    };
+  });
+}
+
+function fillMeta(metaEl, content, metaInfo) {
+  metaEl.innerHTML = '';
+  const copyBtn = document.createElement('button');
+  copyBtn.type = 'button';
+  copyBtn.textContent = '📋 Salin';
+  copyBtn.onclick = async () => {
+    await navigator.clipboard.writeText(content);
+    copyBtn.textContent = '✓ Tersalin';
+    setTimeout(() => copyBtn.textContent = 'Salin', 1400);
+  };
+  const regenBtn = document.createElement('button');
+  regenBtn.type = 'button';
+  regenBtn.textContent = '🔄 Ulangi';
+  regenBtn.onclick = regenerate;
+  metaEl.appendChild(copyBtn);
+  metaEl.appendChild(regenBtn);
+
+  if (metaInfo?.elapsed) {
+    const t = document.createElement('span');
+    let s = `· ${metaInfo.elapsed}s`;
+    if (metaInfo.usage?.total_tokens) s += ` · ${metaInfo.usage.total_tokens} tok`;
+    t.textContent = s;
+    metaEl.appendChild(t);
+  }
+}
+
+function regenerate() {
+  if (state.isGenerating) return;
+  const chat = getCurrentChat();
+  if (!chat || chat.messages.length < 2) return;
+  if (chat.messages[chat.messages.length - 1].role === 'assistant') chat.messages.pop();
+  const lastUser = chat.messages.pop();
+  $('chatInner').innerHTML = '';
+  chat.messages.forEach(m => appendMessage(m.role, m.content, m.attachments || [], m.reasoning || '', m.usage || null, false));
+  $('input').value = lastUser.content || '';
+  state.attachments = (lastUser.attachments || []).map(a => ({ id: Math.random(), ...a }));
+  renderAttachments();
+  sendMessage();
+}
+
+function exportCurrentChat() {
+  const chat = getCurrentChat();
+  if (!chat || !chat.messages.length) return alert('Belum ada pesan untuk diekspor.');
+  let md = `# ${chat.title}\n\n`;
+  chat.messages.forEach(m => {
+    md += `## ${m.role === 'user' ? 'User' : 'DeepSeek'}\n\n`;
+    if (m.reasoning) md += `> **Penalaran:**\n> ${m.reasoning.replace(/\n/g, '\n> ')}\n\n`;
+    md += `${m.content}\n\n---\n\n`;
+  });
+  const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `${chat.title.replace(/[^a-z0-9]/gi, '_').toLowerCase()}.md`;
+  a.click();
+}
+
+function renderMd(raw) {
+  if (!raw) return '';
+  let h = esc(raw);
+  const blocks = [];
+  h = h.replace(/```([a-zA-Z0-9_+-]*)\n?([\s\S]*?)```/g, (_, lang, code) => {
+    const i = blocks.length;
+    blocks.push(`<div class="code-wrap"><div class="code-head"><span>${lang || 'code'}</span><button class="code-copy" type="button">Copy</button></div><pre><code>${code.replace(/\n$/, '')}</code></pre></div>`);
+    return `%%BLK${i}%%`;
+  });
+  h = h.replace(/`([^`\n]+)`/g, '<code>$1</code>');
+  h = h.replace(/^### (.+)$/gm, '<h3>$1</h3>');
+  h = h.replace(/^## (.+)$/gm, '<h2>$1</h2>');
+  h = h.replace(/^# (.+)$/gm, '<h1>$1</h1>');
+  h = h.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+  h = h.replace(/(?<!\*)\*(?!\*)(.+?)(?<!\*)\*(?!\*)/g, '<em>$1</em>');
+  h = h.replace(/^&gt; (.+)$/gm, '<blockquote>$1</blockquote>');
+  h = h.replace(/(^\|.+\|\n\|[\s\-:|]+\|\n(?:\|.*\|\n?)+)/gm, tbl => {
+    const rows = tbl.trim().split('\n').filter(Boolean);
+    if (rows.length < 2) return tbl;
+    const parse = r => r.replace(/^\||\|$/g, '').split('|').map(c => c.trim());
+    const th = parse(rows[0]).map(c => `<th>${c}</th>`).join('');
+    const tb = rows.slice(2).map(r => `<tr>${parse(r).map(c => `<td>${c}</td>`).join('')}</tr>`).join('');
+    return `<table><thead><tr>${th}</tr></thead><tbody>${tb}</tbody></table>`;
+  });
+  h = h.replace(/^\s*[-*] (.+)$/gm, '<li>$1</li>');
+  h = h.replace(/^\s*\d+\. (.+)$/gm, '<li>$1</li>');
+  h = h.replace(/(<li>[\s\S]*?<\/li>)(?!\s*<li>)/g, m => `<ul>${m}</ul>`);
+  h = h.split(/\n\n+/).map(p => {
+    const t = p.trim();
+    if (!t) return '';
+    if (/^<(h[1-3]|ul|table|blockquote)/.test(t) || t.includes('%%BLK')) return t;
+    return `<p>${t.replace(/\n/g, '<br>')}</p>`;
+  }).join('');
+  blocks.forEach((b, i) => h = h.replace(`%%BLK${i}%%`, b));
+  return h;
+}
+
+function esc(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function scrollBottom() {
+  requestAnimationFrame(() => {
+    const area = $('chatArea');
+    area.scrollTop = area.scrollHeight;
+  });
+}
+
+function openSettings() {
+  $('cfgKey').value = cfg.key;
+  $('cfgBase').value = cfg.base;
+  $('cfgModel').value = cfg.model;
+  $('cfgTemp').value = cfg.temp;
+  $('cfgMaxTok').value = cfg.maxTok;
+  $('cfgSystem').value = cfg.system;
+  $('testOut').className = 'test-out';
+  $('settingsModal').classList.add('show');
+}
+function closeSettings() {
+  $('settingsModal').classList.remove('show');
+}
+async function testConnection() {
+  const key = $('cfgKey').value.trim();
+  const base = normalizeBase($('cfgBase').value);
+  const out = $('testOut');
+  out.className = 'test-out show';
+  if (!key) {
+    out.style.color = 'var(--amber)';
+    out.textContent = 'Masukkan API Key Helipod terlebih dahulu.';
+    return;
+  }
+  out.style.color = 'var(--text-dim)';
+  out.textContent = `Menguji ${base}/models ...`;
+  try {
+    const r = await fetch(`${base}/models`, { headers: { 'Authorization': 'Bearer ' + key } });
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    const j = await r.json().catch(() => ({}));
+    const n = Array.isArray(j.data) ? j.data.length : 0;
+    out.style.color = 'var(--green)';
+    out.textContent = `✓ Terhubung ke Helipod${n ? ` (${n} model tersedia)` : ''}.`;
+  } catch (e) {
+    out.style.color = 'var(--red)';
+    out.textContent = `✕ Gagal: ${e.message}. Jika ini CORS di browser, gunakan proxy (Cloudflare Worker / VPS).`;
+  }
+}
+function saveSettings() {
+  cfg.key = $('cfgKey').value.trim();
+  cfg.base = normalizeBase($('cfgBase').value);
+  cfg.model = $('cfgModel').value.trim() || DEFAULT_MODEL;
+  cfg.temp = Math.min(1.5, Math.max(0, parseFloat($('cfgTemp').value) || 0.3));
+  cfg.maxTok = Math.min(16384, Math.max(256, parseInt($('cfgMaxTok').value, 10) || 4096));
+  cfg.system = $('cfgSystem').value.trim() || DEFAULT_SYSTEM;
+
+  localStorage.setItem('helipod_key', cfg.key);
+  localStorage.setItem('helipod_base', cfg.base);
+  localStorage.setItem('helipod_model', cfg.model);
+  localStorage.setItem('helipod_temp', String(cfg.temp));
+  localStorage.setItem('helipod_max_tok', String(cfg.maxTok));
+  localStorage.setItem('helipod_system', cfg.system);
+
+  syncModelUI();
+  updateStatusUI();
+  closeSettings();
+}
+
+init();
+</script>
+</body>
+</html>
