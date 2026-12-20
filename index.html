@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>DeepSeek Pro · Helipod Gateway</title>
+<title>DeepSeek Pro v2 · Helipod Gateway</title>
 <style>
   :root {
     --bg: #0f1117;
@@ -22,6 +22,7 @@
     --green: #10b981;
     --amber: #f59e0b;
     --red: #ef4444;
+    --cyan: #06b6d4;
     --radius: 12px;
     --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", sans-serif;
     --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
@@ -260,7 +261,7 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    background: rgba(15, 17, 23, 0.9);
+    background: rgba(15, 17, 23, 0.92);
     backdrop-filter: blur(8px);
     flex-shrink: 0;
   }
@@ -283,7 +284,7 @@
     font-weight: 500;
     outline: none;
     cursor: pointer;
-    max-width: 175px;
+    max-width: 185px;
   }
   .model-select:focus { border-color: var(--accent); }
   .chip-btn {
@@ -315,7 +316,7 @@
 
   /* ==== WELCOME ==== */
   .welcome {
-    padding: 40px 10px 20px;
+    padding: 36px 10px 20px;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -332,19 +333,19 @@
     color: #93c5fd;
     font-size: 0.75rem;
     font-weight: 600;
-    margin-bottom: 18px;
+    margin-bottom: 16px;
   }
   .welcome h1 {
-    font-size: 1.7rem;
+    font-size: 1.65rem;
     font-weight: 700;
     letter-spacing: -0.02em;
     margin-bottom: 8px;
   }
   .welcome p {
     color: var(--text-dim);
-    max-width: 520px;
-    font-size: 0.92rem;
-    margin-bottom: 28px;
+    max-width: 540px;
+    font-size: 0.9rem;
+    margin-bottom: 26px;
   }
   .caps-grid {
     display: grid;
@@ -420,40 +421,79 @@
     word-break: break-word;
   }
 
-  /* DeepSeek Reasoning (R1 / Reasoner) Box */
+  /* DeepSeek Reasoning Box — Always clearly visible & toggleable */
   .reasoning-box {
-    margin-bottom: 12px;
-    border: 1px solid var(--border);
-    border-left: 3px solid #06b6d4;
-    border-radius: 8px;
-    background: rgba(6, 182, 212, 0.05);
+    margin-bottom: 14px;
+    border: 1px solid rgba(6, 182, 212, 0.3);
+    border-left: 3px solid var(--cyan);
+    border-radius: 10px;
+    background: rgba(6, 182, 212, 0.06);
     overflow: hidden;
   }
   .reasoning-box summary {
     cursor: pointer;
-    padding: 8px 12px;
+    padding: 9px 13px;
     font-size: 0.8rem;
     font-weight: 600;
     color: #67e8f9;
     user-select: none;
     display: flex;
     align-items: center;
+    justify-content: space-between;
+    list-style: none;
+  }
+  .reasoning-box summary::-webkit-details-marker { display: none; }
+  .reasoning-box summary .r-toggle {
+    font-size: 0.72rem;
+    color: var(--text-dim);
+    font-weight: 500;
+  }
+  .reasoning-box[open] summary .r-toggle::after { content: 'Sembunyikan ▴'; }
+  .reasoning-box:not([open]) summary .r-toggle::after { content: 'Tampilkan ▾'; }
+  .reasoning-body {
+    padding: 10px 14px 12px;
+    font-size: 0.83rem;
+    color: #b7c4d6;
+    white-space: pre-wrap;
+    line-height: 1.58;
+    border-top: 1px solid rgba(6, 182, 212, 0.16);
+    max-height: 360px;
+    overflow-y: auto;
+  }
+
+  /* Answer Panel */
+  .answer-box {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: #141822;
+    padding: 14px 16px;
+  }
+  .answer-label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--green);
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
     gap: 6px;
   }
-  .reasoning-body {
-    padding: 4px 14px 12px;
-    font-size: 0.82rem;
-    color: var(--text-dim);
-    white-space: pre-wrap;
-    line-height: 1.55;
-    font-family: var(--font-sans);
-    border-top: 1px solid rgba(255,255,255,0.05);
+  .warn-banner {
+    margin-top: 10px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: rgba(245, 158, 11, 0.1);
+    border: 1px solid rgba(245, 158, 11, 0.35);
+    color: #fcd34d;
+    font-size: 0.8rem;
+    line-height: 1.45;
   }
 
   /* Markdown Styling */
   .md-body p { margin-bottom: 11px; }
   .md-body p:last-child { margin-bottom: 0; }
-  .md-body h1, .md-body h2, .md-body h3 { margin: 16px 0 8px; font-weight: 700; line-height: 1.3; }
+  .md-body h1, .md-body h2, .md-body h3 { margin: 14px 0 8px; font-weight: 700; line-height: 1.3; }
   .md-body h1 { font-size: 1.25rem; }
   .md-body h2 { font-size: 1.08rem; }
   .md-body h3 { font-size: 0.96rem; }
@@ -547,6 +587,14 @@
     gap: 4px;
   }
   .msg-meta button:hover { background: var(--bg-elev); color: var(--text); }
+  .cache-tag {
+    color: var(--green);
+    background: rgba(16, 185, 129, 0.1);
+    border: 1px solid rgba(16, 185, 129, 0.25);
+    padding: 1px 7px;
+    border-radius: 999px;
+    font-size: 0.7rem;
+  }
 
   .msg-atts {
     display: flex;
@@ -733,6 +781,16 @@
   .field input:focus, .field textarea:focus { border-color: var(--accent); }
   .field .hint { font-size: 0.71rem; color: var(--text-muted); margin-top: 4px; line-height: 1.4; }
   .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .check-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.82rem;
+    color: var(--text-dim);
+    margin-bottom: 14px;
+    cursor: pointer;
+  }
+  .check-row input { width: auto; accent-color: var(--accent); }
   .test-out {
     min-height: 20px;
     font-size: 0.8rem;
@@ -783,7 +841,7 @@
       transform: translateX(-100%);
     }
     .msg-row.user .msg-bubble { max-width: 88%; }
-    .model-select { max-width: 130px; }
+    .model-select { max-width: 145px; }
     .chip-btn .lbl { display: none; }
     .chat-inner { padding: 16px 14px 20px; }
     .composer-area { padding: 6px 10px 12px; }
@@ -835,11 +893,10 @@
   <header class="topbar">
     <button class="icon-btn" type="button" onclick="toggleSidebar()" title="Menu">☰</button>
     <div class="topbar-title" id="chatTitle">Percakapan Baru</div>
-    <select class="model-select" id="quickModel" onchange="switchModel(this.value)" title="Pilih Model DeepSeek">
-      <option value="deepseek-chat">deepseek-chat</option>
-      <option value="deepseek-reasoner">deepseek-reasoner (R1)</option>
+    <select class="model-select" id="quickModel" onchange="switchModel(this.value)" title="Pilih Model DeepSeek Helipod">
       <option value="deepseek-v4.1-flash">deepseek-v4.1-flash</option>
       <option value="deepseek-v4-pro">deepseek-v4-pro</option>
+      <option value="deepseek/deepseek-v4.1-flash:fast">deepseek-v4.1-flash:fast</option>
     </select>
     <button class="chip-btn" type="button" onclick="openSettings()" title="Pengaturan API">
       <span>⚙️</span><span class="lbl">API</span>
@@ -867,7 +924,7 @@
       </div>
       <div class="composer-hint">
         <span>Enter kirim · Shift+Enter baris baru</span>
-        <span id="activeBaseLabel">ai.helipod.io/v1</span>
+        <span id="activeBaseLabel">ai.helipod.io/v1 · max 12288 tok</span>
       </div>
     </div>
   </footer>
@@ -888,18 +945,18 @@
     <div class="field">
       <label>Base URL</label>
       <input id="cfgBase" type="url" value="https://ai.helipod.io/v1" />
-      <div class="hint">Default: <code>https://ai.helipod.io/v1</code>. Jika memakai Cloudflare Worker / VPS proxy untuk mengatasi CORS, masukkan URL proxy Anda di sini.</div>
+      <div class="hint">Default: <code>https://ai.helipod.io/v1</code>.</div>
     </div>
 
     <div class="field">
       <label>Model ID Aktif</label>
-      <input id="cfgModel" list="modelList" value="deepseek-chat" />
+      <input id="cfgModel" list="modelList" value="deepseek-v4.1-flash" />
       <datalist id="modelList">
-        <option value="deepseek-chat"></option>
-        <option value="deepseek-reasoner"></option>
         <option value="deepseek-v4.1-flash"></option>
         <option value="deepseek-v4-pro"></option>
+        <option value="deepseek/deepseek-v4.1-flash:fast"></option>
       </datalist>
+      <div class="hint">Default resmi Helipod: <code>deepseek-v4.1-flash</code>.</div>
     </div>
 
     <div class="row-2">
@@ -908,10 +965,16 @@
         <input id="cfgTemp" type="number" step="0.1" min="0" max="1.5" value="0.3" />
       </div>
       <div class="field">
-        <label>Max Tokens</label>
-        <input id="cfgMaxTok" type="number" step="256" min="256" max="16384" value="4096" />
+        <label>Max Tokens (Output + Reasoning)</label>
+        <input id="cfgMaxTok" type="number" step="512" min="1024" max="65536" value="12288" />
+        <div class="hint">Minimal 8192+ agar jawaban tidak habis terpakai reasoning.</div>
       </div>
     </div>
+
+    <label class="check-row">
+      <input type="checkbox" id="cfgKeepReasoning" checked />
+      <span>Biarkan kotak <b>Proses Penalaran</b> tetap terbuka setelah selesai</span>
+    </label>
 
     <div class="field">
       <label>System Prompt Default</label>
@@ -930,7 +993,8 @@
 
 <script>
 const DEFAULT_BASE = 'https://ai.helipod.io/v1';
-const DEFAULT_MODEL = 'deepseek-chat';
+const DEFAULT_MODEL = 'deepseek-v4.1-flash';
+const DEFAULT_MAX_TOK = 12288;
 const DEFAULT_SYSTEM = 'Anda adalah asisten AI profesional yang ringkas, akurat, dan terstruktur. Gunakan Bahasa Indonesia yang jelas. Saat menulis kode, berikan solusi yang bersih, siap pakai, dan jelaskan poin penting saja.';
 
 const MODES = {
@@ -949,12 +1013,14 @@ const state = {
   attachments: []
 };
 
+const savedMaxTok = parseInt(localStorage.getItem('helipod_max_tok') || String(DEFAULT_MAX_TOK), 10);
 const cfg = {
   key: localStorage.getItem('helipod_key') || '',
   base: normalizeBase(localStorage.getItem('helipod_base') || DEFAULT_BASE),
   model: localStorage.getItem('helipod_model') || DEFAULT_MODEL,
   temp: parseFloat(localStorage.getItem('helipod_temp') || '0.3'),
-  maxTok: parseInt(localStorage.getItem('helipod_max_tok') || '4096', 10),
+  maxTok: Math.max(savedMaxTok, 4096),
+  keepReasoning: localStorage.getItem('helipod_keep_reasoning') !== 'false',
   system: localStorage.getItem('helipod_system') || DEFAULT_SYSTEM
 };
 
@@ -1017,7 +1083,7 @@ function syncModelUI() {
     sel.appendChild(opt);
   }
   sel.value = cfg.model;
-  $('activeBaseLabel').textContent = cfg.base.replace(/^https?:\/\//, '');
+  $('activeBaseLabel').textContent = `${cfg.base.replace(/^https?:\/\//, '')} · max ${cfg.maxTok} tok`;
 }
 
 function switchModel(val) {
@@ -1098,7 +1164,7 @@ function loadChat(id) {
   $('chatTitle').textContent = chat.title;
   const inner = $('chatInner');
   inner.innerHTML = '';
-  chat.messages.forEach(m => appendMessage(m.role, m.content, m.attachments || [], m.reasoning || '', m.usage || null, false));
+  chat.messages.forEach(m => appendMessage(m.role, m.content, m.attachments || [], m.reasoning || '', m.usage || null, false, m.finishReason || ''));
   renderSidebar();
   scrollBottom();
   if (window.innerWidth <= 768) toggleSidebar(false);
@@ -1132,9 +1198,9 @@ function renderSidebar() {
 function showWelcome() {
   $('chatInner').innerHTML = `
     <div class="welcome">
-      <div class="welcome-badge">⚡ Terhubung ke Helipod AI Gateway</div>
+      <div class="welcome-badge">⚡ Helipod · DeepSeek V4.1 Flash (Reasoning + Cache Monitor)</div>
       <h1>DeepSeek Pro Workspace</h1>
-      <p>Mendukung streaming, panel penalaran (<code>reasoning_content</code>), analisis file kode, serta mode khusus sesuai kebutuhan Anda.</p>
+      <p>Kotak <b>Proses Penalaran</b> dan <b>Jawaban Akhir</b> kini tampil terpisah dan tetap terbuka, dilengkapi kuota <code>max_tokens</code> besar (12.288) serta indikator token <i>cache</i>.</p>
       <div class="caps-grid">
         <div class="cap-card" data-mode="code" data-p="Review kode berikut, temukan potensi bug, dan berikan versi refactor yang lebih bersih:\n\n\`\`\`\n// tempel kode di sini\n\`\`\`">
           <div class="ico">💻</div>
@@ -1144,7 +1210,7 @@ function showWelcome() {
         <div class="cap-card" data-mode="reasoning" data-p="Pecahkan masalah berikut langkah demi langkah dan verifikasi setiap asumsi:">
           <div class="ico">🧠</div>
           <div class="ttl">Penalaran Mendalam</div>
-          <div class="dsc">Cocok untuk DeepSeek Reasoner (R1) dengan panel proses berpikir.</div>
+          <div class="dsc">Proses berpikir tampil utuh di panel biru, jawaban akhir di panel hijau.</div>
         </div>
         <div class="cap-card" data-mode="trading" data-p="Buatkan template indikator Pine Script v6 anti-repaint untuk mendeteksi swing high/low dan struktur BOS/CHoCH berbasis body close.">
           <div class="ico">📈</div>
@@ -1238,7 +1304,7 @@ async function sendMessage() {
   chat.updatedAt = Date.now();
   saveChats();
   renderSidebar();
-  appendMessage('user', userMsg.content, userMsg.attachments, '', null, false);
+  appendMessage('user', userMsg.content, userMsg.attachments, '', null, false, '');
 
   inp.value = '';
   inp.style.height = 'auto';
@@ -1247,7 +1313,7 @@ async function sendMessage() {
   scrollBottom();
 
   const apiMessages = buildMessages(chat);
-  const row = appendMessage('assistant', '', [], '', null, true);
+  const row = appendMessage('assistant', '', [], '', null, true, '');
   const bubble = row.querySelector('.msg-bubble');
   const meta = row.querySelector('.msg-meta');
 
@@ -1260,6 +1326,7 @@ async function sendMessage() {
   let full = '';
   let reasoning = '';
   let usage = null;
+  let finishReason = '';
 
   try {
     const res = await fetch(`${normalizeBase(cfg.base)}/chat/completions`, {
@@ -1305,14 +1372,16 @@ async function sendMessage() {
         try {
           const j = JSON.parse(payload);
           if (j.usage) usage = j.usage;
-          const d = j.choices?.[0]?.delta || {};
+          const choice = j.choices?.[0];
+          if (choice?.finish_reason) finishReason = choice.finish_reason;
+          const d = choice?.delta || {};
           const rc = d.reasoning_content || '';
           const cc = d.content || '';
           if (rc || cc) {
             if (first) { bubble.innerHTML = ''; first = false; }
             reasoning += rc;
             full += cc;
-            renderAssistantBubble(bubble, full, reasoning, true);
+            renderAssistantBubble(bubble, full, reasoning, true, '');
             scrollBottom();
           }
         } catch {}
@@ -1321,18 +1390,18 @@ async function sendMessage() {
 
     const elapsed = ((performance.now() - startTime) / 1000).toFixed(1);
     const metaInfo = { elapsed, usage };
-    chat.messages.push({ role: 'assistant', content: full, reasoning, usage: metaInfo });
+    chat.messages.push({ role: 'assistant', content: full, reasoning, usage: metaInfo, finishReason });
     saveChats();
-    renderAssistantBubble(bubble, full, reasoning, false);
+    renderAssistantBubble(bubble, full, reasoning, cfg.keepReasoning, finishReason);
     fillMeta(meta, full, metaInfo);
   } catch (err) {
     if (err.name === 'AbortError') {
-      bubble.innerHTML = `<em style="color:var(--text-dim)">⏹ Generasi dihentikan.</em>`;
+      renderAssistantBubble(bubble, full, reasoning, true, 'stopped');
     } else {
       const cors = err instanceof TypeError;
       bubble.innerHTML = `<div style="color:var(--red);font-weight:600">✕ ${esc(err.message)}</div>
         <div style="font-size:0.78rem;color:var(--text-dim);margin-top:6px;line-height:1.5">
-          ${cors ? '• Terdeteksi kendala jaringan atau blokir CORS dari browser ke <code>' + esc(cfg.base) + '</code>.<br>• Solusi: gunakan proxy ringan (Cloudflare Worker / VPS) lalu masukkan URL proxy ke Pengaturan.<br>' : ''}
+          ${cors ? '• Terdeteksi kendala jaringan atau blokir CORS dari browser ke <code>' + esc(cfg.base) + '</code>.<br>' : ''}
           • Pastikan API Key Helipod (<code>hel_ai_...</code>) aktif dan saldo mencukupi.
         </div>`;
     }
@@ -1362,7 +1431,7 @@ function buildMessages(chat) {
       } else {
         out.push({ role: 'user', content: text });
       }
-    } else {
+    } else if (m.content) {
       out.push({ role: 'assistant', content: m.content });
     }
   }
@@ -1373,7 +1442,7 @@ function stopGen() {
   if (state.abortCtrl) state.abortCtrl.abort();
 }
 
-function appendMessage(role, content, atts = [], reasoning = '', metaInfo = null, isStreaming = false) {
+function appendMessage(role, content, atts = [], reasoning = '', metaInfo = null, isStreaming = false, finishReason = '') {
   const row = document.createElement('div');
   row.className = `msg-row ${role}`;
 
@@ -1402,7 +1471,7 @@ function appendMessage(role, content, atts = [], reasoning = '', metaInfo = null
     if (isStreaming) {
       bubble.innerHTML = '<div class="typing"><span></span><span></span><span></span></div>';
     } else {
-      renderAssistantBubble(bubble, content, reasoning, false);
+      renderAssistantBubble(bubble, content, reasoning, cfg.keepReasoning, finishReason);
       fillMeta(meta, content, metaInfo);
     }
   }
@@ -1410,15 +1479,45 @@ function appendMessage(role, content, atts = [], reasoning = '', metaInfo = null
   return row;
 }
 
-function renderAssistantBubble(bubble, content, reasoning, openReasoning) {
+function renderAssistantBubble(bubble, content, reasoning, openReasoning, finishReason) {
   let html = '';
+
   if (reasoning) {
     html += `<details class="reasoning-box" ${openReasoning ? 'open' : ''}>
-      <summary>💭 Proses Penalaran</summary>
+      <summary>
+        <span>💭 Proses Penalaran</span>
+        <span class="r-toggle"></span>
+      </summary>
       <div class="reasoning-body">${esc(reasoning)}</div>
     </details>`;
   }
-  html += `<div class="md-body">${renderMd(content)}</div>`;
+
+  if (content && content.trim()) {
+    html += `<div class="answer-box">
+      <div class="answer-label">✓ Jawaban Akhir</div>
+      <div class="md-body">${renderMd(content)}</div>
+    </div>`;
+  } else if (!finishReason) {
+    html += `<div class="answer-box" style="color:var(--text-dim);font-size:0.84rem">
+      ⏳ Sedang menyusun jawaban akhir...
+    </div>`;
+  }
+
+  if (finishReason === 'length' && (!content || !content.trim())) {
+    html += `<div class="warn-banner">
+      ⚠️ <b>Kuota <code>max_tokens</code> (${cfg.maxTok}) habis dipakai untuk Proses Penalaran</b> sehingga jawaban akhir kosong.
+      Naikkan <b>Max Tokens</b> di menu <b>⚙️ API</b> (misalnya ke <b>16384</b> atau <b>32768</b>), lalu tekan <b>Ulangi</b>.
+    </div>`;
+  } else if (finishReason === 'length') {
+    html += `<div class="warn-banner">
+      ⚠️ Jawaban terpotong karena mencapai batas <code>max_tokens</code> (${cfg.maxTok}). Naikkan nilainya di <b>⚙️ API</b> untuk jawaban lebih panjang.
+    </div>`;
+  } else if (finishReason === 'stopped') {
+    html += `<div class="warn-banner">⏹ Generasi dihentikan oleh pengguna.</div>`;
+  } else if (finishReason && (!content || !content.trim()) && !reasoning) {
+    html += `<div class="warn-banner">⚠️ Model tidak mengembalikan teks jawaban maupun penalaran. Coba ulangi pertanyaan atau cek ID model di pengaturan.</div>`;
+  }
+
   bubble.innerHTML = html;
   bubble.querySelectorAll('.code-copy').forEach(btn => {
     btn.onclick = async () => {
@@ -1434,11 +1533,11 @@ function fillMeta(metaEl, content, metaInfo) {
   metaEl.innerHTML = '';
   const copyBtn = document.createElement('button');
   copyBtn.type = 'button';
-  copyBtn.textContent = '📋 Salin';
+  copyBtn.textContent = '📋 Salin Jawaban';
   copyBtn.onclick = async () => {
-    await navigator.clipboard.writeText(content);
+    await navigator.clipboard.writeText(content || '');
     copyBtn.textContent = '✓ Tersalin';
-    setTimeout(() => copyBtn.textContent = 'Salin', 1400);
+    setTimeout(() => copyBtn.textContent = '📋 Salin Jawaban', 1400);
   };
   const regenBtn = document.createElement('button');
   regenBtn.type = 'button';
@@ -1450,9 +1549,18 @@ function fillMeta(metaEl, content, metaInfo) {
   if (metaInfo?.elapsed) {
     const t = document.createElement('span');
     let s = `· ${metaInfo.elapsed}s`;
-    if (metaInfo.usage?.total_tokens) s += ` · ${metaInfo.usage.total_tokens} tok`;
+    if (metaInfo.usage?.total_tokens) s += ` · ${metaInfo.usage.total_tokens.toLocaleString('id-ID')} tok`;
     t.textContent = s;
     metaEl.appendChild(t);
+  }
+
+  const cached = metaInfo?.usage?.prompt_tokens_details?.cached_tokens ?? metaInfo?.usage?.prompt_cache_hit_tokens ?? 0;
+  const promptTok = metaInfo?.usage?.prompt_tokens ?? 0;
+  if (cached > 0) {
+    const cTag = document.createElement('span');
+    cTag.className = 'cache-tag';
+    cTag.textContent = `⚡ cache ${cached.toLocaleString('id-ID')}${promptTok ? '/' + promptTok.toLocaleString('id-ID') : ''} tok`;
+    metaEl.appendChild(cTag);
   }
 }
 
@@ -1463,7 +1571,7 @@ function regenerate() {
   if (chat.messages[chat.messages.length - 1].role === 'assistant') chat.messages.pop();
   const lastUser = chat.messages.pop();
   $('chatInner').innerHTML = '';
-  chat.messages.forEach(m => appendMessage(m.role, m.content, m.attachments || [], m.reasoning || '', m.usage || null, false));
+  chat.messages.forEach(m => appendMessage(m.role, m.content, m.attachments || [], m.reasoning || '', m.usage || null, false, m.finishReason || ''));
   $('input').value = lastUser.content || '';
   state.attachments = (lastUser.attachments || []).map(a => ({ id: Math.random(), ...a }));
   renderAttachments();
@@ -1476,7 +1584,7 @@ function exportCurrentChat() {
   let md = `# ${chat.title}\n\n`;
   chat.messages.forEach(m => {
     md += `## ${m.role === 'user' ? 'User' : 'DeepSeek'}\n\n`;
-    if (m.reasoning) md += `> **Penalaran:**\n> ${m.reasoning.replace(/\n/g, '\n> ')}\n\n`;
+    if (m.reasoning) md += `> **Proses Penalaran:**\n> ${m.reasoning.replace(/\n/g, '\n> ')}\n\n`;
     md += `${m.content}\n\n---\n\n`;
   });
   const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
@@ -1540,6 +1648,7 @@ function openSettings() {
   $('cfgModel').value = cfg.model;
   $('cfgTemp').value = cfg.temp;
   $('cfgMaxTok').value = cfg.maxTok;
+  $('cfgKeepReasoning').checked = cfg.keepReasoning;
   $('cfgSystem').value = cfg.system;
   $('testOut').className = 'test-out';
   $('settingsModal').classList.add('show');
@@ -1568,7 +1677,7 @@ async function testConnection() {
     out.textContent = `✓ Terhubung ke Helipod${n ? ` (${n} model tersedia)` : ''}.`;
   } catch (e) {
     out.style.color = 'var(--red)';
-    out.textContent = `✕ Gagal: ${e.message}. Jika ini CORS di browser, gunakan proxy (Cloudflare Worker / VPS).`;
+    out.textContent = `✕ Gagal: ${e.message}.`;
   }
 }
 function saveSettings() {
@@ -1576,7 +1685,8 @@ function saveSettings() {
   cfg.base = normalizeBase($('cfgBase').value);
   cfg.model = $('cfgModel').value.trim() || DEFAULT_MODEL;
   cfg.temp = Math.min(1.5, Math.max(0, parseFloat($('cfgTemp').value) || 0.3));
-  cfg.maxTok = Math.min(16384, Math.max(256, parseInt($('cfgMaxTok').value, 10) || 4096));
+  cfg.maxTok = Math.min(65536, Math.max(1024, parseInt($('cfgMaxTok').value, 10) || DEFAULT_MAX_TOK));
+  cfg.keepReasoning = $('cfgKeepReasoning').checked;
   cfg.system = $('cfgSystem').value.trim() || DEFAULT_SYSTEM;
 
   localStorage.setItem('helipod_key', cfg.key);
@@ -1584,6 +1694,7 @@ function saveSettings() {
   localStorage.setItem('helipod_model', cfg.model);
   localStorage.setItem('helipod_temp', String(cfg.temp));
   localStorage.setItem('helipod_max_tok', String(cfg.maxTok));
+  localStorage.setItem('helipod_keep_reasoning', String(cfg.keepReasoning));
   localStorage.setItem('helipod_system', cfg.system);
 
   syncModelUI();
